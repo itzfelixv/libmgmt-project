@@ -441,6 +441,55 @@ public class LoanService {
     }
 
     /**
+     * Cancels a reservation. If a copy was being held for it, the copy moves on
+     * to the next person waiting (or back to the shelf).
+     * Returns a message for the librarian.
+     */
+    public static String cancelReservation(int reservationId) throws SQLException, LoanException {
+        Connection c = DBConnection.getConn();
+        try {
+            c.setAutoCommit(false);
+            PreparedStatement ps = c.prepareStatement(
+                    "SELECT status, held_copy_id, book_id FROM reservations WHERE reservation_id = ? FOR UPDATE");
+            ps.setInt(1, reservationId);
+            ResultSet rs = ps.executeQuery();
+            if (!rs.next()) {
+                throw new LoanException("Không tìm thấy lượt đặt trước.");
+            }
+            String status = rs.getString("status");
+            if (!status.equals("WAITING") && !status.equals("READY")) {
+                throw new LoanException("Lượt đặt trước này đã kết thúc rồi.");
+            }
+            int copyId = rs.getInt("held_copy_id");
+            int bookId = rs.getInt("book_id");
+
+            PreparedStatement upd = c.prepareStatement(
+                    "UPDATE reservations SET status = 'CANCELLED' WHERE reservation_id = ?");
+            upd.setInt(1, reservationId);
+            upd.executeUpdate();
+
+            String message = "Đã hủy lượt đặt trước.";
+            if (status.equals("READY")) {
+                String nextReader = holdForNextReservation(c, copyId, bookId);
+                upd = c.prepareStatement("UPDATE book_copies SET status = ? WHERE copy_id = ?");
+                upd.setString(1, nextReader == null ? "AVAILABLE" : "ON_HOLD");
+                upd.setInt(2, copyId);
+                upd.executeUpdate();
+                message += nextReader == null
+                        ? "\nHãy đưa bản sách đang giữ trở lại kệ."
+                        : "\nBản sách được giữ tiếp cho: " + nextReader + ".";
+            }
+            c.commit();
+            return message;
+        } catch (SQLException | LoanException e) {
+            c.rollback();
+            throw e;
+        } finally {
+            c.close();
+        }
+    }
+
+    /**
      * READY reservations that weren't picked up in time become EXPIRED,
      * and the copy moves on to the next person waiting (or back to the shelf).
      * Returns how many expired.

@@ -184,22 +184,15 @@ public class ReservationPanel extends javax.swing.JPanel {
             return;
         }
         try {
-            // If a copy was being kept for this reader, put it back on the shelf
-            Object copyId = DBConnection.scalar("SELECT held_copy_id FROM reservations WHERE reservation_id = ? "
-                    + "AND status = 'READY'", id);
-            int rows = DBConnection.update("UPDATE reservations SET status = 'CANCELLED' WHERE reservation_id = ? "
-                    + "AND status IN ('WAITING', 'READY')", id);
-            if (rows == 0) {
-                Utils.showWarning(this, "Lượt đặt trước này đã kết thúc rồi.");
-            } else if (copyId != null) {
-                DBConnection.update("UPDATE book_copies SET status = 'AVAILABLE' WHERE copy_id = ? AND status = 'ON_HOLD'", copyId);
-                Utils.showInfo(this, "Đã hủy. Hãy đưa bản sách đang giữ trở lại kệ.");
-            }
-            loadBooks();
-            loadReservations();
+            // If a copy was being kept for this reader, it goes to the next person waiting or back to the shelf
+            Utils.showInfo(this, LoanService.cancelReservation(id));
+        } catch (LoanService.LoanException ex) {
+            Utils.showWarning(this, ex.getMessage());
         } catch (SQLException ex) {
             Utils.showError(this, ex);
         }
+        loadBooks();
+        loadReservations();
     }//GEN-LAST:event_btnCancelActionPerformed
 
     private void btnReloadActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReloadActionPerformed
