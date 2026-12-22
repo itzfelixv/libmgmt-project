@@ -14,6 +14,7 @@ The interface is in Vietnamese.
 - **Reservations**: a reader can reserve a title that has no copies left. When a copy comes back, it's kept for the first person in line.
 - **Reports**: books on loan, overdue books, and the list of students more than 30 days overdue, all exportable to Excel.
 - **Catalog**: faculties, cohorts, classes, categories, publishers and authors.
+- **Home dashboard**: quick numbers (borrows today, books on loan, overdue, pending reservations, unpaid fines) and charts for borrows and returns over the last 6 months, overdue books by days late, the top 5 most borrowed books and copy status.
 - **Main window**: a clock in the status bar and keyboard shortcuts (F2 readers, F3 books, F5 borrow/return, Ctrl+L log out).
 
 ## Project structure
@@ -28,6 +29,7 @@ src/librarymanagement/
   ComboItem.java           combo box item that keeps a database id
   ExcelExporter.java       exports a table to .xlsx
   LoginFrame, MainFrame, ChangePwdDialog          windows
+  HomePanel                                       home dashboard with numbers and charts (JFreeChart)
   ReaderPanel, BookPanel, CirculationPanel,       screens opened as tabs
   OverduePanel, FinePanel, ReservationPanel,
   CatalogPanel, AccountPanel
@@ -44,6 +46,7 @@ Each window or screen has a `.form` file, so you can edit its layout in NetBeans
   - MySQL Connector/J 9.6.0
   - jBCrypt 0.4
   - Apache POI 6.0.0: the `poi-bin` download, using the main jars plus everything in its `lib/` and `ooxml-lib/` folders
+  - JFreeChart 1.5.6: a single jar, used for the charts on the home screen
 
 ## Setup
 
