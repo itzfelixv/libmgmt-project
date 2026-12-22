@@ -168,7 +168,6 @@ public class CatalogPanel extends javax.swing.JPanel {
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
         gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
         pnlForm.add(lblFaculty, gridBagConstraints);
-
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 1;
@@ -185,7 +184,6 @@ public class CatalogPanel extends javax.swing.JPanel {
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
         gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
         pnlForm.add(lblCohort, gridBagConstraints);
-
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 3;
         gridBagConstraints.gridy = 1;
@@ -232,8 +230,6 @@ public class CatalogPanel extends javax.swing.JPanel {
         pnlForm.add(txtEndYear, gridBagConstraints);
 
         pnlBottom.add(pnlForm, java.awt.BorderLayout.CENTER);
-
-        pnlButtons.setLayout(new java.awt.FlowLayout());
 
         btnAdd.setText("Thêm");
         btnAdd.addActionListener(new java.awt.event.ActionListener() {
