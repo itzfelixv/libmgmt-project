@@ -4,7 +4,6 @@
 package librarymanagement;
 
 import java.awt.FlowLayout;
-import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.InputEvent;
@@ -17,8 +16,9 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
-import javax.swing.SwingConstants;
 import javax.swing.Timer;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 
 /**
  * Each screen (ReaderPanel, BookPanel...) is a JPanel that gets opened as a tab here.
@@ -317,29 +317,17 @@ public class MainFrame extends javax.swing.JFrame {
         tabs.setSelectedIndex(index);
     }
 
-    /** The first tab: a welcome message and a few quick numbers. */
+    /** The first tab: the dashboard with numbers and charts. It reloads every time you come back to it. */
     private void openHomeTab() {
-        String books = "?", readers = "?", onLoan = "?", overdue = "?";
-        try {
-            books = String.valueOf(DBConnection.scalar("SELECT COUNT(*) FROM book_copies WHERE status <> 'WITHDRAWN'"));
-            readers = String.valueOf(DBConnection.scalar("SELECT COUNT(*) FROM readers WHERE status = 'ACTIVE'"));
-            onLoan = String.valueOf(DBConnection.scalar("SELECT COUNT(*) FROM loan_items WHERE return_date IS NULL"));
-            overdue = String.valueOf(DBConnection.scalar(
-                    "SELECT COUNT(*) FROM loan_items WHERE return_date IS NULL AND due_date < CURDATE()"));
-        } catch (SQLException ex) {
-            // just show "?" if the database is having problems
-        }
-
-        JLabel welcome = new JLabel("<html><div style='text-align:center'>"
-                + "<h1>Xin chào, " + LibraryManagement.SESSION.getFullName() + "</h1>"
-                + "<p>Bản sách trong thư viện: <b>" + books + "</b> &nbsp;|&nbsp; "
-                + "Độc giả đang hoạt động: <b>" + readers + "</b></p>"
-                + "<p>Sách đang được mượn: <b>" + onLoan + "</b> &nbsp;|&nbsp; "
-                + "<span style='color:red'>Sách quá hạn: <b>" + overdue + "</b></span></p>"
-                + "<br><p>F2: Độc giả &nbsp; F3: Sách &nbsp; F5: Mượn / Trả &nbsp; Ctrl+L: Đăng xuất</p>"
-                + "</div></html>", SwingConstants.CENTER);
-        welcome.setFont(welcome.getFont().deriveFont(Font.PLAIN, 15f));
-        tabs.addTab("Trang chủ", welcome);
+        final HomePanel home = new HomePanel();
+        tabs.addTab("Trang chủ", home);
+        tabs.addChangeListener(new ChangeListener() {
+            public void stateChanged(ChangeEvent e) {
+                if (tabs.getSelectedComponent() == home) {
+                    home.loadData();
+                }
+            }
+        });
     }
 
     /** Updates the clock in the status bar every second. */
